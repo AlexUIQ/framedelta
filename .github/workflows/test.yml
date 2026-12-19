@@ -1,0 +1,26 @@
+name: Test and build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/compare.mjs examples/baseline.csv examples/candidate.csv --trim 1 > sample-report.md
+      - run: node scripts/batch.mjs examples/trials.json > trial-report.md
+      - run: node scripts/batch.mjs examples/trials.json --format json > sample-workspace.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FrameDelta-demo
+          path: |
+            dist/FrameDelta.html
+            sample-report.md
+            trial-report.md
+            sample-workspace.json

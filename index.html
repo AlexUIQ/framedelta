@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare two PC gaming frame-time captures, entirely in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>FrameDelta | Benchmark workbench</title>
+<link rel="icon" href="docs/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to analysis</a>
+<header><div class="wrap bar"><div class="brand"><img src="docs/mark.svg" alt="" width="34" height="34"><b>FrameDelta</b></div><div class="local"><span></span> LOCAL ANALYSIS</div></div></header>
+<main id="main" class="wrap">
+<section class="hero">
+<div class="eyebrow">01 / BENCHMARK WORKBENCH</div>
+<h1>Beyond average FPS<span>.</span></h1>
+<p>Compare two gaming captures and see if a settings change actually reduced stutter. Your CSVs stay in this browser.</p>
+<div class="actions"><button id="demo" class="primary">Load example captures</button> <a class="quiet" href="#lab">Experiment lab ↓</a></div>
+</section>
+<section class="inputs" aria-label="Benchmark captures">
+  <article class="card capture"><span class="tag a">A</span><h2>Baseline</h2><p id="file-a">Original settings</p><label for="import-a">Baseline CSV</label><input id="import-a" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"><button class="remove" id="remove-a" type="button" disabled>Clear baseline</button><p class="hint" id="error-a" role="status"></p></article>
+  <article class="card capture"><span class="tag b">B</span><h2>Candidate</h2><p id="file-b">Changed settings</p><label for="import-b">Candidate CSV</label><input id="import-b" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"><button class="remove" id="remove-b" type="button" disabled>Clear candidate</button><p class="hint" id="error-b" role="status"></p></article>
+</section>
+<section class="card setup" aria-label="Analysis settings">
+<label>Frame budget<select id="budget"><option value="16.666666666666668">16.67 ms · 60 FPS</option><option selected value="33.333333333333336">33.33 ms · 30 FPS</option><option value="50">50 ms · long hitches</option><option value="8.333333333333334">8.33 ms · 120 FPS</option></select></label>
+<label>Trim warm-up (s)<input type="number" id="trim" min="0" max="600" step="0.5" value="0"></label>
+<label>Setup notes <span class="hint">(optional)</span><input type="text" id="notes" maxlength="160" placeholder="Map, resolution, settings…"></label>
+</section>
+<section aria-labelledby="results-title" class="results">
+<div class="section-head"><div><div class="eyebrow">02 / ANALYSIS</div><h2 id="results-title">Capture comparison</h2></div><button id="export" disabled>Download report ↓</button></div>
+<p id="status" class="status" role="status">Load a CSV in either slot or try the synthetic example.</p>
+<div id="results" hidden>
+<div class="card table-card"><table><caption class="sr">Performance summary. Delta compares candidate against baseline.</caption><thead><tr><th scope="col">Metric</th><th id="head-a" scope="col">A</th><th id="head-b" scope="col">B</th><th scope="col">B vs A</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<div class="card visual"><div class="section-head"><h3>Frame-time timeline</h3><div class="legend"><span>A</span><span>B</span></div></div><svg id="chart" viewBox="0 0 760 278" role="img" aria-label="Frame time against elapsed seconds"></svg><p class="hint">Lower is better. Each bucket shows its slowest frame, so isolated spikes stay visible. The dashed line marks the selected budget.</p></div>
+<div class="card visual"><h3>Frame-time distribution</h3><div id="histogram"></div><p class="hint">Share of frames in fixed time bands. Lower bands indicate smoother rendering.</p></div>
+</div></section>
+<section id="lab" class="results" aria-labelledby="lab-title">
+<div class="section-head"><div><div class="eyebrow">03 / EXPERIMENT LAB</div><h2 id="lab-title">Repeat, then compare</h2></div><button id="sample-project">Load sample experiment</button></div>
+<p class="status">Save runs under a fixed frame budget and warm-up trim. Compare the median and spread across runs, not just individual frames.</p>
+<form id="project-form" class="card lab-form">
+<label>Experiment name<input id="project-name" required maxlength="80" placeholder="CS2 · low vs. medium"></label>
+<label>Capture protocol <span class="hint">(optional)</span><textarea id="protocol" maxlength="1500" rows="2" placeholder="Same replay, resolution, capture duration, hardware; only graphics preset changes."></textarea></label>
+<div class="actions"><button type="submit" class="primary">Create experiment</button><span class="hint">Uses the budget and trim selected above.</span></div>
+</form>
+<div class="card project-controls">
+<label>Saved experiment<select id="projects"><option value="">No experiments yet</option></select></label>
+<div class="actions"><button id="backup">Back up JSON ↓</button><label class="inline">Import backup<input id="restore" type="file" accept=".json,application/json"></label></div>
+<p id="lab-status" class="hint" role="status"></p>
+</div>
+<div id="project" hidden>
+<div class="card project-overview">
+<div class="section-head"><h3 id="project-title"></h3><button id="project-report">Trial report ↓</button></div>
+<p id="project-protocol"></p><p id="project-settings" class="hint"></p>
+<div class="actions"><button id="save-a" type="button" disabled>Save current A</button><button id="save-b" type="button" disabled>Save current B</button></div>
+</div>
+<div class="card table-card project-table"><table><caption class="sr">Trial-level medians and interquartile ranges for each group</caption><thead><tr><th scope="col">Metric</th><th scope="col">A · median [IQR]</th><th scope="col">B · median [IQR]</th></tr></thead><tbody id="project-metrics"></tbody></table></div>
+<p id="project-caution" class="hint"></p>
+<ul id="trial-list" class="trial-list" aria-label="Saved trials"></ul>
+<details><summary>Manage this experiment</summary><p class="hint">Back up results before deleting. Raw captures are not stored.</p><button id="delete-project">Delete experiment</button></details>
+</div>
+</section>
+<section id="method" class="method"><div class="eyebrow">04 / FIELD GUIDE</div><h2>Make the comparison fair</h2>
+<div class="guide"><div><h3>01. Capture the same scene</h3><p>Capture the same route, map or replay for both runs. Keep the hardware, resolution and game version fixed except for the setting being tested. Repeat each setup.</p></div>
+<div><h3>02. Export per-frame data</h3><p>Import PresentMon-style <code>MsBetweenPresents</code> or a plain <code>frametime_ms</code> column. Use one process and swap chain per file. Max 16 MiB and 500,000 rows per capture.</p></div>
+<div><h3>03. Read the slow tail</h3><p>1% low is FPS derived from the mean of the slowest 1% of frames. P99 and the share beyond your budget show hitching even if average FPS barely changes.</p></div></div></section>
+</main><footer><div class="wrap bar"><b>FrameDelta</b><span>No upload · No account · No telemetry</span></div></footer>
+</body></html>

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "name": "Graphics preset comparison (synthetic)",
+  "protocol": "Six deterministic synthetic captures; not measurements.",
+  "budget_ms": 33.3333333333,
+  "trim_s": 1,
+  "synthetic": true,
+  "trials": [
+    {
+      "group": "a",
+      "label": "Baseline 1",
+      "file": "baseline.csv"
+    },
+    {
+      "group": "a",
+      "label": "Baseline 2",
+      "file": "baseline-2.csv"
+    },
+    {
+      "group": "a",
+      "label": "Baseline 3",
+      "file": "baseline-3.csv"
+    },
+    {
+      "group": "b",
+      "label": "Candidate 1",
+      "file": "candidate.csv"
+    },
+    {
+      "group": "b",
+      "label": "Candidate 2",
+      "file": "candidate-2.csv"
+    },
+    {
+      "group": "b",
+      "label": "Candidate 3",
+      "file": "candidate-3.csv"
+    }
+  ]
+}
