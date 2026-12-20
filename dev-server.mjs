@@ -1,7 +1,7 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 const type={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',csv:'text/csv',json:'application/json',jpg:'image/jpeg'};
-const allow=/^\/(?:index\.html|style\.css|src\/[a-z]+\.js|examples\/[a-z0-9-]+\.(?:csv|json)|docs\/[a-z-]+\.(?:svg|jpg))$/;
+const allow=/^\/(?:index\.html|style\.css|src\/[a-z0-9]+\.js|examples\/[a-z0-9-]+\.(?:csv|json)|docs\/[a-z-]+\.(?:svg|jpg))$/;
 http.createServer(async(req,res)=>{
   const path=(req.url?.split('?')[0]??'/').replace(/^\/$/,'/index.html');
   if (!allow.test(path) || !['GET','HEAD'].includes(req.method)) {res.writeHead(404).end();return;}

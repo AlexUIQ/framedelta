@@ -13,6 +13,8 @@ npm start
 # Visit http://127.0.0.1:8080
 ```
 
+Use the **EN / RU** selector in the header to change the interface and browser reports. FrameDelta remembers your choice when local storage is available.
+
 Choose **Load example captures** for a reproducible example, or import your own CSVs into A and B. The bundled examples are **synthetic**, not claims about any hardware or game. They illustrate a realistic trade-off: the candidate has a slightly slower typical frame but fewer long hitches. You can also use one capture on its own.
 
 For a **single offline HTML file**, run `npm run build` and open `dist/FrameDelta.html`. This file can be copied to another machine and opened without Node or internet access. With GitHub Actions enabled, the workflow uploads it as an artifact along with a sample report.

@@ -105,16 +105,16 @@ export const metrics = [
   ['Median frame','p50','ms',-1], ['P95 frame','p95','ms',-1], ['P99 frame','p99','ms',-1],
   ['Frames over budget','spikeRate','%',-1]
 ];
-export function report({a,b,names,cap,trim,notes='',warnings=[]}) {
+export function report({a,b,names,cap,trim,notes='',warnings=[],tr=x=>x,format=x=>x.toFixed(2)}) {
   const safe = s => String(s).replace(/[\r\n\x00-\x1f]/g,' ').replace(/[&<>|\\`*_[\]!]/g,c=>'&#'+c.charCodeAt(0)+';');
-  const cell = (x,u) => Number.isFinite(x) ? x.toFixed(2)+' '+u : '—';
-  const line = (k,x,y,u) => '| '+k+' | '+cell(x,u)+' | '+cell(y,u)+' |';
-  return ['# FrameDelta benchmark','', ...(a?['- Baseline: '+safe(names[0])]:[]), ...(b?['- Candidate: '+safe(names[1])]:[]),
-    '- Frame budget: '+cap.toFixed(2)+' ms', '- Trim: '+trim+' seconds from the start',
-    ...(notes.trim()?['- Setup: '+safe(notes.trim())]:[]), ...warnings.map(w=>'- '+safe(w)), '',
-    '| Metric | Baseline | Candidate |','| --- | ---: | ---: |',
+  const cell = (x,u) => Number.isFinite(x) ? format(x)+' '+tr(u) : '—';
+  const line = (k,x,y,u) => '| '+tr(k)+' | '+cell(x,u)+' | '+cell(y,u)+' |';
+  return ['# '+tr('FrameDelta benchmark'),'', ...(a?['- '+tr('Baseline')+': '+safe(names[0])]:[]), ...(b?['- '+tr('Candidate')+': '+safe(names[1])]:[]),
+    '- '+tr('Frame budget')+': '+format(cap)+' '+tr('ms'), '- '+tr('Trim')+': '+trim+' '+tr('seconds from the start'),
+    ...(notes.trim()?['- '+tr('Setup')+': '+safe(notes.trim())]:[]), ...warnings.map(w=>'- '+safe(w)), '',
+    '| '+['Metric','Baseline','Candidate'].map(k=>tr(k)).join(' | ')+' |','| --- | ---: | ---: |',
     ...metrics.map(([k,m,u])=>line(k,a?.[m],b?.[m],u)),line('Frame count',a?.n,b?.n,'frames'),line('Duration',a?.seconds,b?.seconds,'s'),
     line('Frames over budget (count)',a?.spikes,b?.spikes,'frames'),'',
-    '1% low = 1000 ÷ mean of the slowest ceil(1% × frame count) frame times. Percentiles use linear interpolation.',
-    'Compare equivalent scenes and repeat runs. One pair is not proof of a performance change.',''].join('\n');
+    tr('1% low = 1000 ÷ mean of the slowest ceil(1% × frame count) frame times. Percentiles use linear interpolation.'),
+    tr('Compare equivalent scenes and repeat runs. One pair is not proof of a performance change.'),''].join('\n');
 }

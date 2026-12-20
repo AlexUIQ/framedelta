@@ -65,23 +65,23 @@ export function summarizeRuns(runs) {
   }));
 }
 
-export function trialReport(p){
+export function trialReport(p,{tr=x=>x,format=x=>x.toFixed(2)}={}){
   const {a,b}=summarizeRuns(p.runs);
-  const number=x=>x.toFixed(2);
+  const number=format;
   const cell=(group,k,u)=>{
     if(!group)return '—';
     const {middle,low,high}=group.bands[k];
     return number(middle)+' ['+number(low)+'–'+number(high)+'] '+u;
   };
   return ['# '+safeMarkdown(p.name),'',
-    '- Setup / protocol: '+(p.protocol.trim()?safeMarkdown(p.protocol):'Not recorded'),
-    '- Frame budget: '+number(p.cap)+' ms; trim: '+p.trim+' s',
+    '- '+tr('Setup / protocol')+': '+(p.protocol.trim()?safeMarkdown(p.protocol):tr('Not recorded')),
+    '- '+tr('Frame budget')+': '+number(p.cap)+' '+tr('ms')+'; '+tr('trim')+': '+p.trim+' '+tr('s'),
     '- Trials: A = '+(a?.count??0)+'; B = '+(b?.count??0),
-    ...(p.runs.some(r=>r.demo)?['- **Contains synthetic examples. Do not treat as measured data.**']:[]),
-    '', 'Median across runs [P25–P75]. Each run has equal weight; IQR is not a confidence interval.','',
-    '| Metric | Baseline A | Candidate B |','| --- | ---: | ---: |',
-    ...metrics.map(([m,k,u])=>'| '+m+' | '+cell(a,k,u)+' | '+cell(b,k,u)+' |'),
-    '', '| Trial | Group | Average FPS | 1% low FPS | P99 ms | Over budget |','| --- | --- | ---: | ---: | ---: | ---: |',
-    ...p.runs.map(r=>'| '+safeMarkdown(r.label)+(r.demo?' (synthetic)':'')+' | '+r.group.toUpperCase()+' | '+['fps','low','p99','spikeRate'].map(k=>number(r.stats[k])).join(' | ')+' |'),
-    '', 'Match scenes and durations, split runs by setup, and repeat before drawing conclusions.',''].join('\n');
+    ...(p.runs.some(r=>r.demo)?['- **'+tr('Contains synthetic examples. Do not treat as measured data.')+'**']:[]),
+    '', tr('Median across runs [P25–P75]. Each run has equal weight; IQR is not a confidence interval.'),'',
+    '| '+['Metric','Baseline A','Candidate B'].map(k=>tr(k)).join(' | ')+' |','| --- | ---: | ---: |',
+    ...metrics.map(([m,k,u])=>'| '+tr(m)+' | '+cell(a,k,u)+' | '+cell(b,k,u)+' |'),
+    '', '| '+['Trial','Group','Average FPS','1% low FPS','P99 ms','Over budget'].map(k=>tr(k)).join(' | ')+' |','| --- | --- | ---: | ---: | ---: | ---: |',
+    ...p.runs.map(r=>'| '+safeMarkdown(r.label)+(r.demo?' '+tr('(synthetic)'):'')+' | '+r.group.toUpperCase()+' | '+['fps','low','p99','spikeRate'].map(k=>number(r.stats[k])).join(' | ')+' |'),
+    '', tr('Match scenes and durations, split runs by setup, and repeat before drawing conclusions.'),''].join('\n');
 }
